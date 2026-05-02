@@ -340,6 +340,20 @@
     .verdict-card[data-state="onTrack"] .verdict-status, .verdict-card[data-state="ahead"] .verdict-status {
       color: var(--gold); border-color: var(--gold);
     }
+    .verdict-status-note {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 13px;
+      line-height: 1.2;
+      color: var(--white-soft);
+      opacity: 0.78;
+      margin-left: 4px;
+    }
+    .verdict-status-note::before {
+      content: "— ";
+      opacity: 0.6;
+    }
+    .verdict-status-note:empty { display: none; }
     .verdict-headline {
       font-family: var(--serif-display);
       font-style: italic;
@@ -891,6 +905,7 @@
             <div class="verdict-meta">
               <p class="eyebrow copper">Marcus's First Read<span class="verdict-pulse" aria-hidden="true"></span></p>
               <span class="verdict-status" id="verdictStatus">Behind</span>
+              <span class="verdict-status-note" id="verdictStatusNote" aria-live="polite"></span>
             </div>
             <h2 class="verdict-headline" id="verdictHeadline"></h2>
             <p class="verdict-body" id="verdictBody"></p>
@@ -1159,6 +1174,12 @@
     }
 
     const STATUS_TAG = { behind: 'Behind', close: 'Close', onTrack: 'On Track', ahead: 'Ahead' };
+    const STATUS_NOTE = {
+      behind:  'but fixable',
+      close:   'small moves matter',
+      onTrack: 'now we talk choices',
+      ahead:   'now we talk flexibility',
+    };
 
     function leversTitleFor(state) {
       switch (state) {
@@ -1436,7 +1457,7 @@
       const goalLabel = $('chartGoalLabel');
       goalLabel.setAttribute('x', CHART.padL + plotW() - 6);
       goalLabel.setAttribute('y', goalY - 6);
-      goalLabel.textContent = `Goal · ${formatBig(eff.target)}`;
+      goalLabel.textContent = `Target · ${formatBig(eff.target)}`;
 
       const endPt = newPxPts[newPxPts.length - 1];
       $('chartEndDot').setAttribute('cx', endPt.x);
@@ -1444,7 +1465,7 @@
       const endLabel = $('chartEndLabel');
       endLabel.setAttribute('x', endPt.x - 10);
       endLabel.setAttribute('y', Math.abs(endPt.y - goalY) < 22 ? endPt.y + 22 : endPt.y - 12);
-      endLabel.textContent = formatBig(eff.projected);
+      endLabel.textContent = `Projected · ${formatBig(eff.projected)}`;
 
       const crossGroup = $('chartCrossGroup');
       const crossDot   = $('chartCrossDot');
@@ -1576,6 +1597,7 @@
       const verdictEl = $('verdict');
       verdictEl.dataset.state = eff.state;
       $('verdictStatus').textContent = STATUS_TAG[eff.state];
+      $('verdictStatusNote').textContent = STATUS_NOTE[eff.state] || '';
       $('verdictHeadline').innerHTML = verdictHeadlineFor(eff, state.baseline.state, state.levers);
       $('verdictBody').textContent   = verdictBodyFor(eff, state.baseline, state.levers);
 
