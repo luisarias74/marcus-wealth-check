@@ -1,0 +1,1705 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Are we okay? — A first-call brief from Marcus</title>
+  <meta name="description" content="A retirement readiness dashboard from Marcus, a Denver financial planner. Five numbers in, your wealth path out, and the levers that change it.">
+
+  <style>
+    /* ============================================================
+       Tokens — Boutique Wealth: Oxford navy + copper + crisp white
+       ============================================================ */
+    :root {
+      --navy:        #1e293b;
+      --navy-deep:   #0f172a;
+      --navy-soft:   #334155;
+
+      --copper:      #b45309;
+      --copper-deep: #92400e;
+      --copper-soft: rgba(180, 83, 9, 0.20);
+      --copper-glow: rgba(180, 83, 9, 0.06);
+      --gold:        #c8a96a;
+
+      --white:       #f8fafc;
+      --white-soft:  #cbd5e1;
+      --white-faint: #94a3b8;
+
+      --rule:        rgba(248, 250, 252, 0.14);
+      --rule-soft:   rgba(248, 250, 252, 0.07);
+      --card:        rgba(248, 250, 252, 0.025);
+      --card-hi:     rgba(248, 250, 252, 0.04);
+
+      --serif:         'Iowan Old Style', 'Palatino Linotype', Palatino, 'Hoefler Text', Garamond, Georgia, serif;
+      --serif-display: 'Bodoni 72', 'Hoefler Text', Bodoni, Didot, 'Iowan Old Style', Palatino, Garamond, Georgia, serif;
+      --sans:          -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --mono:          ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+      --maxw: 1240px;
+      --col-form: 340px;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--navy);
+      color: var(--white);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 90% 50% at 80% 0%, var(--copper-glow), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 0% 100%, rgba(200, 169, 106, 0.04), transparent 50%);
+      z-index: 0;
+    }
+    body::after {
+      content: "";
+      position: fixed; inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,0.012) 1px, transparent 1px);
+      background-size: 4px 4px;
+      z-index: 0;
+    }
+    main { position: relative; z-index: 1; max-width: var(--maxw); margin: 0 auto; padding: clamp(28px, 4vw, 56px) clamp(20px, 3vw, 40px) 96px; }
+
+    /* Header */
+    .page-header { margin-bottom: clamp(28px, 4vw, 48px); max-width: 920px; }
+    .signature {
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin: 0 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .signature::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, var(--copper-soft), transparent);
+      max-width: 120px;
+    }
+    h1 {
+      font-family: var(--serif-display);
+      font-weight: 400;
+      font-style: italic;
+      font-size: clamp(38px, 6vw, 64px);
+      line-height: 1.0;
+      letter-spacing: -0.01em;
+      margin: 0 0 12px;
+      color: var(--white);
+    }
+    h1 .h1-accent { color: var(--copper); font-style: italic; }
+    .lede {
+      font-family: var(--serif);
+      font-size: clamp(15px, 1.6vw, 17px);
+      line-height: 1.55;
+      color: var(--white-soft);
+      margin: 0 0 6px;
+      max-width: 64ch;
+    }
+    .marcus-line {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 14.5px;
+      color: var(--white-faint);
+      margin: 0;
+      max-width: 64ch;
+    }
+    .eyebrow {
+      font-family: var(--sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--white-faint);
+      margin: 0 0 12px;
+    }
+    .eyebrow.copper { color: var(--copper); }
+
+    /* Dashboard split-screen */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    @media (min-width: 980px) {
+      .dashboard {
+        grid-template-columns: var(--col-form) minmax(0, 1fr);
+        gap: 36px;
+        align-items: start;
+      }
+    }
+
+    /* LEFT — Intake */
+    .intake-card {
+      background: var(--card);
+      border: 1px solid var(--rule-soft);
+      padding: 28px 26px 24px;
+      position: relative;
+    }
+    @media (min-width: 980px) { .intake-card { position: sticky; top: 24px; } }
+    .intake-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 28px; bottom: 28px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--copper), transparent);
+    }
+    .intake-title {
+      font-family: var(--serif-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 22px;
+      line-height: 1.2;
+      margin: 0 0 4px;
+    }
+    .intake-note {
+      font-family: var(--serif);
+      font-size: 13.5px;
+      color: var(--white-faint);
+      margin: 0 0 18px;
+    }
+    form { margin: 0 0 18px; display: grid; gap: 14px; }
+    label.field { display: block; }
+    label.field > .lbl {
+      display: block;
+      font-family: var(--sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--white-faint);
+      margin-bottom: 6px;
+    }
+    .ctl {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      border-bottom: 1px solid var(--rule);
+      padding: 4px 0 6px;
+      transition: border-color 200ms var(--ease);
+    }
+    .ctl:focus-within { border-color: var(--copper); }
+    .ctl .adorn {
+      font-family: var(--serif);
+      font-size: 19px;
+      color: var(--white-faint);
+    }
+    .ctl .adorn.suffix {
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--white-faint);
+    }
+    .ctl input {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: 0;
+      outline: none;
+      font-family: var(--serif);
+      font-size: 19px;
+      color: var(--white);
+      width: 100%;
+      padding: 0;
+      min-width: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .ctl input::-webkit-outer-spin-button, .ctl input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .ctl input[type="number"] { -moz-appearance: textfield; }
+
+    .primary {
+      appearance: none;
+      width: 100%;
+      border: 1px solid var(--copper);
+      background: var(--copper);
+      color: var(--white);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: background 200ms var(--ease), border-color 200ms var(--ease), transform 200ms var(--ease);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .primary:hover { background: var(--copper-deep); border-color: var(--copper-deep); }
+    .primary:active { transform: scale(0.98); }
+    .primary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .primary svg { width: 14px; height: 14px; }
+    .error {
+      font-size: 12.5px;
+      color: var(--copper);
+      margin: 12px 0 0;
+      min-height: 1em;
+    }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--card);
+      border: 1px solid var(--rule-soft);
+      padding: clamp(36px, 5vw, 56px);
+      min-height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+      overflow: hidden;
+    }
+    .empty-state .empty-mark {
+      position: absolute;
+      top: 24px; right: 30px;
+      font-family: var(--serif-display);
+      font-style: italic;
+      font-size: 96px;
+      color: var(--copper);
+      opacity: 0.15;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .empty-state p {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(18px, 2.2vw, 24px);
+      line-height: 1.4;
+      color: var(--white-soft);
+      margin: 0;
+      max-width: 38ch;
+      padding-left: 22px;
+      border-left: 2px solid var(--copper);
+    }
+
+    /* Result */
+    .result { display: grid; gap: 20px; }
+
+    /* Marcus's First Read */
+    .verdict-card {
+      background: var(--card-hi);
+      border: 1px solid var(--rule);
+      padding: clamp(28px, 3.5vw, 40px);
+      position: relative;
+      overflow: hidden;
+    }
+    .verdict-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 4px;
+      background: var(--copper);
+    }
+    .verdict-card[data-state="onTrack"]::before, .verdict-card[data-state="ahead"]::before { background: var(--gold); }
+    .verdict-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .verdict-meta .eyebrow { margin: 0; }
+    .verdict-pulse {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--copper);
+      animation: pulse 2.4s var(--ease) infinite;
+      display: inline-block;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50%      { opacity: 1;   transform: scale(1.3); }
+    }
+    .verdict-status {
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin-left: auto;
+      padding: 4px 10px;
+      border: 1px solid var(--copper);
+    }
+    .verdict-card[data-state="onTrack"] .verdict-status, .verdict-card[data-state="ahead"] .verdict-status {
+      color: var(--gold); border-color: var(--gold);
+    }
+    .verdict-headline {
+      font-family: var(--serif-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(24px, 3.6vw, 36px);
+      line-height: 1.2;
+      color: var(--white);
+      margin: 0 0 4px;
+      max-width: 32ch;
+    }
+    .verdict-headline em {
+      font-style: italic;
+      color: var(--copper);
+      font-family: var(--serif-display);
+    }
+    .verdict-card[data-state="onTrack"] .verdict-headline em, .verdict-card[data-state="ahead"] .verdict-headline em { color: var(--gold); }
+    .verdict-body {
+      font-family: var(--serif);
+      font-size: clamp(15px, 1.6vw, 17px);
+      line-height: 1.6;
+      color: var(--white-soft);
+      margin: 16px 0 0;
+      max-width: 60ch;
+    }
+
+    /* Wealth Compass */
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--rule-soft);
+      padding: 24px 24px 20px;
+      position: relative;
+    }
+    .chart-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chart-title {
+      font-family: var(--serif-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 22px;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .chart-legend {
+      display: flex; align-items: center; gap: 18px;
+      font-size: 11px; letter-spacing: 0.06em;
+      color: var(--white-faint); flex-wrap: wrap;
+    }
+    .legend-dot { display: inline-flex; align-items: center; gap: 8px; }
+    .legend-dot::before { content: ""; width: 14px; height: 2px; }
+    .legend-dot.curve::before { background: var(--copper); }
+    .legend-dot.goal::before {
+      background: repeating-linear-gradient(to right, var(--gold) 0 4px, transparent 4px 8px);
+      height: 2px;
+    }
+    .legend-dot.cross::before {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 0 2px var(--navy);
+    }
+    .wealth-compass { width: 100%; height: auto; display: block; overflow: visible; }
+    .wc-grid line { stroke: var(--rule-soft); stroke-width: 1; }
+    .wc-axis text {
+      font-family: var(--sans);
+      font-size: 10px;
+      fill: var(--white-faint);
+      letter-spacing: 0.06em;
+    }
+    .wc-curve {
+      fill: none;
+      stroke: var(--copper);
+      stroke-width: 2.5;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    .wc-curve-fill { fill: url(#curveGrad); }
+    .wc-goal {
+      stroke: var(--gold);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 5;
+      fill: none;
+      transition: y1 700ms var(--ease), y2 700ms var(--ease);
+    }
+    .wc-end-dot {
+      fill: var(--copper);
+      stroke: var(--navy);
+      stroke-width: 3;
+      transition: cx 700ms var(--ease), cy 700ms var(--ease);
+    }
+    .wc-cross-dot {
+      fill: var(--gold);
+      stroke: var(--navy);
+      stroke-width: 3;
+      filter: drop-shadow(0 0 6px rgba(200, 169, 106, 0.6));
+      transition: cx 700ms var(--ease), cy 700ms var(--ease), opacity 400ms ease-out;
+    }
+    .wc-end-label, .wc-goal-label, .wc-cross-label {
+      font-family: var(--serif);
+      font-size: 12px;
+      font-style: italic;
+      fill: var(--white);
+    }
+    .wc-end-label { transition: x 700ms var(--ease), y 700ms var(--ease); }
+    .wc-goal-label { fill: var(--gold); transition: y 700ms var(--ease); }
+    .wc-cross-label {
+      fill: var(--gold);
+      font-weight: 500;
+      transition: x 700ms var(--ease), y 700ms var(--ease), opacity 400ms ease-out;
+    }
+
+    /* Levers panel — permanent */
+    .levers-card, .opp-card-wrap {
+      background: var(--card);
+      border: 1px solid var(--rule-soft);
+      padding: clamp(24px, 3vw, 32px);
+    }
+    .levers-head { margin-bottom: 18px; }
+    .levers-title {
+      font-family: var(--serif-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(22px, 2.6vw, 28px);
+      line-height: 1.2;
+      margin: 0 0 4px;
+    }
+    .levers-hint {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 14px;
+      color: var(--white-faint);
+      margin: 0;
+    }
+    .lever {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+      padding: 22px 0;
+      border-top: 1px solid var(--rule-soft);
+    }
+    .lever:first-of-type { border-top: 0; padding-top: 6px; }
+    .lever:last-of-type { padding-bottom: 0; }
+    .lever-text { min-width: 0; }
+    .lever .scn-tag {
+      font-family: var(--sans);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin: 0 0 6px;
+      display: block;
+    }
+    .lever-title {
+      font-family: var(--serif-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(20px, 2.4vw, 24px);
+      line-height: 1.2;
+      color: var(--white);
+      margin: 0 0 10px;
+    }
+    .lever-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--white-soft);
+      margin: 0;
+      max-width: 56ch;
+      padding-left: 14px;
+      border-left: 1px solid var(--rule);
+      transition: border-left-color 220ms var(--ease), color 220ms var(--ease);
+    }
+    .lever-quote strong {
+      font-style: normal;
+      font-weight: 500;
+      color: var(--white);
+    }
+    .lever[aria-pressed="true"] .lever-quote {
+      border-left-color: var(--copper);
+      color: var(--white);
+    }
+    .lever[aria-pressed="true"] .lever-quote strong { color: var(--copper); }
+
+    .toggle {
+      appearance: none;
+      position: relative;
+      width: 52px;
+      height: 28px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease);
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--copper-soft); }
+    .toggle .toggle-thumb {
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--white-soft);
+      transition: left 240ms var(--ease), background 220ms var(--ease), box-shadow 220ms var(--ease);
+    }
+    .toggle[aria-pressed="true"] {
+      background: var(--copper);
+      border-color: var(--copper);
+      box-shadow: 0 0 0 1px var(--copper), 0 4px 12px rgba(180, 83, 9, 0.35);
+    }
+    .toggle[aria-pressed="true"] .toggle-thumb {
+      left: 26px;
+      background: var(--white);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* Opportunity Panel — permanent + Victory animation */
+    .opp-card-wrap { transition: border-color 500ms var(--ease), box-shadow 500ms var(--ease); }
+    .opp-card-wrap[data-victory="true"] {
+      border-color: var(--gold);
+      box-shadow: 0 0 28px rgba(200, 169, 106, 0.18);
+    }
+    .opp-card-wrap.victory-flash { animation: victoryPulse 1500ms var(--ease) 1; }
+    @keyframes victoryPulse {
+      0%   { box-shadow: 0 0 0 rgba(200, 169, 106, 0); border-color: var(--rule-soft); }
+      18%  { box-shadow: 0 0 56px rgba(200, 169, 106, 0.42); border-color: var(--gold); }
+      100% { box-shadow: 0 0 28px rgba(200, 169, 106, 0.18); border-color: var(--gold); }
+    }
+    .opp-cards { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .opp-cards { grid-template-columns: repeat(3, 1fr); } }
+    .opp-card {
+      background: rgba(0,0,0,0.18);
+      border: 1px solid var(--rule-soft);
+      padding: 22px 22px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 500ms var(--ease), background 500ms var(--ease);
+    }
+    .opp-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--gold), transparent);
+      transition: background 400ms var(--ease), height 400ms var(--ease);
+    }
+    .opp-card-wrap[data-victory="true"] .opp-card::before {
+      background: linear-gradient(to right, var(--gold), rgba(200, 169, 106, 0.4));
+      height: 3px;
+    }
+    .opp-card-wrap.victory-flash .opp-card { animation: cardFlash 1500ms var(--ease) 1; }
+    @keyframes cardFlash {
+      0%   { background: rgba(0,0,0,0.18); }
+      18%  { background: rgba(200, 169, 106, 0.20); }
+      100% { background: rgba(0,0,0,0.18); }
+    }
+    .opp-card[data-mode="gap"]::before {
+      background: linear-gradient(to right, var(--copper), transparent);
+    }
+    .opp-card-wrap[data-victory="true"] .opp-card[data-mode="gap"]::before {
+      background: linear-gradient(to right, var(--gold), rgba(200, 169, 106, 0.4));
+    }
+    .opp-card .scn-tag {
+      font-family: var(--sans);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 10px;
+    }
+    .opp-card .opp-val {
+      font-family: var(--serif-display);
+      font-size: clamp(28px, 3.6vw, 36px);
+      line-height: 1;
+      margin: 0 0 10px;
+      color: var(--white);
+      font-variant-numeric: tabular-nums;
+    }
+    .opp-card .opp-val.gold { color: var(--gold); }
+    .opp-card .opp-val.copper { color: var(--copper); }
+    .opp-card .opp-key {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 16px;
+      color: var(--white);
+      margin: 0 0 12px;
+    }
+    .opp-card .opp-ctx {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--white-soft);
+      margin: 0;
+    }
+
+    /* Three numbers */
+    .numbers-row { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 600px) { .numbers-row { grid-template-columns: repeat(3, 1fr); } }
+    .num-card {
+      background: var(--card);
+      border: 1px solid var(--rule-soft);
+      padding: 20px 22px 18px;
+    }
+    .num-card .num-key {
+      font-family: var(--sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--white-faint);
+      margin: 0 0 10px;
+    }
+    .num-card .num-val {
+      font-family: var(--serif-display);
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1;
+      margin: 0;
+      color: var(--white);
+      font-variant-numeric: tabular-nums;
+    }
+    .num-card .num-val.copper { color: var(--copper); }
+    .num-card .num-val.gold { color: var(--gold); }
+    .num-card .num-ctx {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 13px;
+      color: var(--white-faint);
+      margin: 6px 0 0;
+    }
+
+    /* Marcus's note */
+    .marcus-note { padding: 24px 0 8px; }
+    .marcus-note .eyebrow { margin-bottom: 14px; }
+    .marcus-note p {
+      font-family: var(--serif);
+      font-size: clamp(16px, 1.7vw, 18px);
+      line-height: 1.65;
+      color: var(--white);
+      margin: 0;
+      max-width: 64ch;
+      padding-left: 20px;
+      border-left: 2px solid var(--copper);
+    }
+
+    /* Copy summary */
+    .copy-card {
+      background: var(--card);
+      border: 1px solid var(--rule-soft);
+      padding: 22px 24px;
+    }
+    .copy-summary {
+      font-family: var(--serif);
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: var(--white);
+      margin: 12px 0 16px;
+      max-width: 64ch;
+      padding: 16px 18px;
+      background: rgba(0,0,0,0.18);
+      border: 1px solid var(--rule-soft);
+    }
+    .copy-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .ghost {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--rule);
+      color: var(--white);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 11px 16px;
+      cursor: pointer;
+      transition: border-color 200ms var(--ease), color 200ms var(--ease), background 200ms var(--ease);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ghost:hover { border-color: var(--copper); color: var(--copper); background: var(--copper-soft); }
+    .ghost:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+    .ghost svg { width: 12px; height: 12px; }
+    .copy-status {
+      font-size: 12.5px;
+      color: var(--white-faint);
+      min-height: 1em;
+      font-style: italic;
+      font-family: var(--serif);
+    }
+
+    /* How + footer */
+    details.how {
+      margin-top: clamp(48px, 6vw, 80px);
+      border-top: 1px solid var(--rule);
+      padding-top: 28px;
+    }
+    details.how > summary {
+      cursor: pointer;
+      list-style: none;
+      font-family: var(--sans);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--white-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    details.how > summary::-webkit-details-marker { display: none; }
+    details.how > summary::after {
+      content: "+";
+      font-family: var(--serif-display);
+      font-size: 18px;
+      line-height: 1;
+      color: var(--white-faint);
+    }
+    details.how[open] > summary::after { content: "−"; }
+    details.how .body {
+      margin-top: 18px;
+      max-width: 64ch;
+      color: var(--white-soft);
+      font-size: 15px;
+      line-height: 1.7;
+      font-family: var(--serif);
+    }
+    details.how .body p { margin: 0 0 12px; }
+
+    .disclaimer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--white-faint);
+      font-style: italic;
+      font-family: var(--serif);
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule-soft);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--white-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+
+    <header class="page-header">
+      <p class="signature">A note from Marcus — Denver</p>
+      <h1>Are we okay? <span class="h1-accent">A first-call brief.</span></h1>
+      <p class="lede">Five numbers in. Your wealth path out — the same first read I'd usually do on the whiteboard.</p>
+      <p class="marcus-line">This is not a verdict. It's the first read we use to decide what to talk about.</p>
+    </header>
+
+    <div class="dashboard">
+
+      <aside class="intake-card" aria-labelledby="intake-title">
+        <p class="eyebrow">The conversation</p>
+        <h2 class="intake-title" id="intake-title">Your five numbers</h2>
+        <p class="intake-note">Round figures. Two minutes.</p>
+
+        <form id="form" novalidate>
+          <label class="field">
+            <span class="lbl">Your age</span>
+            <span class="ctl">
+              <input type="number" id="currentAge" name="currentAge" inputmode="numeric" min="18" max="80" placeholder="35">
+              <span class="adorn suffix">yrs</span>
+            </span>
+          </label>
+          <label class="field">
+            <span class="lbl">Target retirement age</span>
+            <span class="ctl">
+              <input type="number" id="targetAge" name="targetAge" inputmode="numeric" min="19" max="80" placeholder="65">
+              <span class="adorn suffix">yrs</span>
+            </span>
+          </label>
+          <label class="field">
+            <span class="lbl">Annual income</span>
+            <span class="ctl">
+              <span class="adorn">$</span>
+              <input type="number" id="income" name="income" inputmode="numeric" min="0" step="1000" placeholder="100,000">
+            </span>
+          </label>
+          <label class="field">
+            <span class="lbl">Current retirement savings</span>
+            <span class="ctl">
+              <span class="adorn">$</span>
+              <input type="number" id="savings" name="savings" inputmode="numeric" min="0" step="1000" placeholder="50,000">
+            </span>
+          </label>
+          <label class="field">
+            <span class="lbl">Monthly savings</span>
+            <span class="ctl">
+              <span class="adorn">$</span>
+              <input type="number" id="monthly" name="monthly" inputmode="numeric" min="0" step="25" placeholder="800">
+            </span>
+          </label>
+        </form>
+
+        <button class="primary" id="run" type="button">
+          Analyze My Path
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </button>
+        <p class="error" id="error" role="status" aria-live="polite"></p>
+      </aside>
+
+      <section class="result-col" aria-live="polite">
+
+        <div class="empty-state" id="empty">
+          <span class="empty-mark" aria-hidden="true">¶</span>
+          <p>Run the five numbers and I'll plot your wealth path here — the curve against the goal, the freedom age, and the levers that bring it closer.</p>
+        </div>
+
+        <div class="result" id="result" hidden>
+
+          <!-- 1. Marcus's First Read -->
+          <div class="verdict-card" id="verdict">
+            <div class="verdict-meta">
+              <p class="eyebrow copper">Marcus's First Read<span class="verdict-pulse" aria-hidden="true"></span></p>
+              <span class="verdict-status" id="verdictStatus">Behind</span>
+            </div>
+            <h2 class="verdict-headline" id="verdictHeadline"></h2>
+            <p class="verdict-body" id="verdictBody"></p>
+          </div>
+
+          <!-- 2. Wealth Compass chart -->
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3 class="chart-title">The Wealth Compass</h3>
+              <div class="chart-legend">
+                <span class="legend-dot curve">Your path</span>
+                <span class="legend-dot goal">25× goal</span>
+                <span class="legend-dot cross">Freedom age</span>
+              </div>
+            </div>
+            <svg class="wealth-compass" id="chart" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Wealth path versus 25x retirement goal">
+              <defs>
+                <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stop-color="#b45309" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#b45309" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g class="wc-grid"  id="chartGrid"></g>
+              <g class="wc-axis"  id="chartAxisX"></g>
+              <g class="wc-axis"  id="chartAxisY"></g>
+              <path class="wc-curve-fill" id="chartCurveFill" d=""></path>
+              <line class="wc-goal" id="chartGoal" x1="0" y1="0" x2="0" y2="0"/>
+              <text class="wc-goal-label" id="chartGoalLabel" x="0" y="0" text-anchor="end"></text>
+              <path class="wc-curve" id="chartCurve" d=""></path>
+              <circle class="wc-end-dot" id="chartEndDot" cx="0" cy="0" r="6"></circle>
+              <text class="wc-end-label" id="chartEndLabel" x="0" y="0" text-anchor="end"></text>
+              <g id="chartCrossGroup">
+                <circle class="wc-cross-dot" id="chartCrossDot" cx="0" cy="0" r="7"></circle>
+                <text class="wc-cross-label" id="chartCrossLabel" x="0" y="0" text-anchor="middle"></text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 3. Levers — permanent for every state -->
+          <div class="levers-card" id="pathToOkay">
+            <div class="levers-head">
+              <h3 class="levers-title" id="leversTitle">The Path to Okay.</h3>
+              <p class="levers-hint" id="leversHint">Toggle a lever — the curve animates upward toward the goal.</p>
+            </div>
+
+            <div class="lever" id="leverCareerRow" aria-pressed="false">
+              <div class="lever-text">
+                <span class="scn-tag">Scenario A · Time over money</span>
+                <h4 class="lever-title">The Career Extension</h4>
+                <p class="lever-quote">“What if you worked until <strong id="careerNew">67</strong> instead of <strong id="careerOld">65</strong>? Two more years of compounding.”</p>
+              </div>
+              <button class="toggle" id="leverCareer" type="button" aria-pressed="false" aria-label="Toggle the Career Extension scenario">
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div class="lever" id="leverBumpRow" aria-pressed="false">
+              <div class="lever-text">
+                <span class="scn-tag">Scenario B · The discipline play</span>
+                <h4 class="lever-title">The $250 Monthly Bump</h4>
+                <p class="lever-quote">“What if you added <strong>$250</strong> to your monthly savings — same retirement age?”</p>
+              </div>
+              <button class="toggle" id="leverBump" type="button" aria-pressed="false" aria-label="Toggle the Monthly Bump scenario">
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div class="lever" id="leverCompRow" aria-pressed="false">
+              <div class="lever-text">
+                <span class="scn-tag">Scenario C · The spending pivot</span>
+                <h4 class="lever-title">The Compromise</h4>
+                <p class="lever-quote">“What if your retirement spending was <strong>70%</strong> of your current income, not 80%?”</p>
+              </div>
+              <button class="toggle" id="leverComp" type="button" aria-pressed="false" aria-label="Toggle the Compromise scenario">
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Opportunity Panel — permanent, state-dependent, Victory animation -->
+          <div class="opp-card-wrap" id="opportunityPanel">
+            <div class="levers-head">
+              <h3 class="levers-title" id="oppTitle">The Opportunity Panel.</h3>
+              <p class="levers-hint" id="oppHint">What's beyond the math.</p>
+            </div>
+            <div class="opp-cards">
+              <div class="opp-card" id="oppFreedomCard">
+                <p class="scn-tag" id="oppFreedomTag">Early exit</p>
+                <p class="opp-val gold" id="oppFreedomAge">—</p>
+                <p class="opp-key" id="oppFreedomKey">Your Freedom Age</p>
+                <p class="opp-ctx" id="oppFreedomCtx"></p>
+              </div>
+              <div class="opp-card" id="oppLifestyleCard">
+                <p class="scn-tag" id="oppLifestyleTag">The Lifestyle Upgrade</p>
+                <p class="opp-val" id="oppLifestyle">—</p>
+                <p class="opp-key" id="oppLifestyleKey">Sustainable annual spending</p>
+                <p class="opp-ctx" id="oppLifestyleCtx"></p>
+              </div>
+              <div class="opp-card" id="oppLegacyCard">
+                <p class="scn-tag" id="oppLegacyTag">The Legacy Move</p>
+                <p class="opp-val" id="oppLegacy">—</p>
+                <p class="opp-key" id="oppLegacyKey">Surplus at retirement</p>
+                <p class="opp-ctx" id="oppLegacyCtx"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Three numbers -->
+          <div class="numbers-row">
+            <div class="num-card">
+              <p class="num-key">Target</p>
+              <p class="num-val gold" id="numTarget">—</p>
+              <p class="num-ctx" id="numTargetCtx"></p>
+            </div>
+            <div class="num-card">
+              <p class="num-key">Where you may land</p>
+              <p class="num-val copper" id="numProjected">—</p>
+              <p class="num-ctx" id="numProjectedCtx"></p>
+            </div>
+            <div class="num-card">
+              <p class="num-key" id="numDeltaKey">Gap</p>
+              <p class="num-val" id="numDelta">—</p>
+              <p class="num-ctx" id="numDeltaCtx"></p>
+            </div>
+          </div>
+
+          <!-- 6. Marcus's note -->
+          <div class="marcus-note">
+            <p class="eyebrow">If this were our first call, I'd say…</p>
+            <p id="marcusBody"></p>
+          </div>
+
+          <!-- 7. Copy summary -->
+          <div class="copy-card">
+            <p class="eyebrow">For our meeting</p>
+            <p class="copy-summary" id="forMarcus"></p>
+            <div class="copy-actions">
+              <button class="ghost" id="copy" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copy Summary for Our Meeting
+              </button>
+              <span class="copy-status" id="copyStatus" aria-live="polite"></span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+    <details class="how">
+      <summary>How I'm calculating this</summary>
+      <div class="body">
+        <p>I'm not trying to predict your whole financial life here. I'm using a simple first-pass rule so we can have a real conversation instead of a math one.</p>
+        <p>The rule of thumb is the <em>25× rule</em>: most people need about twenty-five times their annual expenses saved up to walk away from a paycheck. That's the gold goal line on the chart.</p>
+        <p>To estimate your expenses in retirement, I assume you'll live on roughly 80% of what you earn now. The Compromise lever drops that to 70% — a slightly leaner life, lower target.</p>
+        <p>For growth, I assume your investments earn about 7% a year on average. Some years are better, some are worse. Over thirty years it averages out close enough for a first read.</p>
+        <p>Your <em>Freedom Age</em> is the year your wealth path crosses the 25× line — the first year you could, mathematically, walk away.</p>
+        <p>That's it. No taxes, no Social Security, no inflation toggle. This is a napkin sketch. Once we talk, we'll go deeper than this in a hurry.</p>
+      </div>
+    </details>
+
+    <p class="disclaimer">Directional, not financial advice.</p>
+
+    <footer>
+      <span>Marcus · Denver</span>
+      <span>The First-Call Brief · 2026</span>
+    </footer>
+  </main>
+
+  <script>
+    /* ================================================================
+     *  Are We Okay? — Wealth Compass with Three Marcus Levers
+     *  Math: PRD.md.   Voice: VOICE.md + brief revisions.
+     * ================================================================ */
+
+    const EXPENSE_RATIO_DEFAULT    = 0.80;
+    const EXPENSE_RATIO_COMPROMISE = 0.70;
+    const RULE_MULTIPLE       = 25;
+    const ANNUAL_RETURN       = 0.07;
+    const MONTHLY_RETURN      = ANNUAL_RETURN / 12;
+    const CAREER_EXTRA_YEARS  = 2;
+    const MONTHLY_BUMP_AMOUNT = 250;
+
+    const fvLumpSum = (p, y) => p * Math.pow(1 + ANNUAL_RETURN, y);
+    function fvMonthly(monthly, years) {
+      const n = years * 12;
+      if (n <= 0 || monthly <= 0) return 0;
+      const f = (Math.pow(1 + MONTHLY_RETURN, n) - 1) / MONTHLY_RETURN;
+      return monthly * f;
+    }
+    const projectedAt = (savings, monthly, years) =>
+      fvLumpSum(savings, years) + fvMonthly(monthly, years);
+
+    function freedomYear(savings, monthly, target, cap = 80) {
+      let prev = projectedAt(savings, monthly, 0);
+      if (prev >= target) return 0;
+      for (let y = 1; y <= cap; y++) {
+        const v = projectedAt(savings, monthly, y);
+        if (v >= target) {
+          const frac = (target - prev) / (v - prev);
+          return (y - 1) + frac;
+        }
+        prev = v;
+      }
+      return null;
+    }
+
+    function classify(deltaPct) {
+      if (deltaPct >=  0.10) return 'ahead';
+      if (deltaPct >= -0.05) return 'onTrack';
+      if (deltaPct >= -0.20) return 'close';
+      return 'behind';
+    }
+
+    function computeWith(inputs, levers) {
+      const expenseRatio = levers.compromise ? EXPENSE_RATIO_COMPROMISE : EXPENSE_RATIO_DEFAULT;
+      const yearsBase    = inputs.targetAge - inputs.currentAge;
+      const extraYears   = levers.career ? CAREER_EXTRA_YEARS : 0;
+      const years        = yearsBase + extraYears;
+      const targetAge    = inputs.targetAge + extraYears;
+      const monthly      = inputs.monthly + (levers.bump ? MONTHLY_BUMP_AMOUNT : 0);
+
+      const target    = inputs.income * expenseRatio * RULE_MULTIPLE;
+      const futureCur = fvLumpSum(inputs.savings, years);
+      const projected = futureCur + fvMonthly(monthly, years);
+      const delta     = projected - target;
+      const deltaPct  = target > 0 ? delta / target : 0;
+      const stateNow  = classify(deltaPct);
+
+      const fy = freedomYear(inputs.savings, monthly, target);
+      const freedomAge = fy === null ? null : (inputs.currentAge + fy);
+
+      return {
+        years, targetAge, monthly, target, projected, delta, deltaPct,
+        state: stateNow, expenseRatio, freedomAge, freedomYearOffset: fy,
+      };
+    }
+
+    function buildCurvePoints(savings, monthly, years) {
+      const pts = [];
+      for (let y = 0; y <= years; y++) pts.push({ year: y, value: projectedAt(savings, monthly, y) });
+      return pts;
+    }
+
+    function formatBig(n) {
+      const v = Math.abs(n);
+      const s = n < 0 ? '-' : '';
+      if (v >= 1_000_000) {
+        const m = Math.round(v / 100_000) / 10;
+        return s + '$' + m.toFixed(m % 1 === 0 ? 0 : 1) + 'M';
+      }
+      if (v >= 1_000) {
+        const k = Math.round(v / 1_000);
+        return s + '$' + k.toLocaleString('en-US') + 'K';
+      }
+      return s + '$' + Math.round(v).toLocaleString('en-US');
+    }
+    function formatMonthly(n) {
+      const v = Math.max(0, Math.round(n));
+      if (v < 100) return '$' + Math.max(0, Math.round(v / 5) * 5);
+      const r = Math.round(v / 25) * 25;
+      return '$' + r.toLocaleString('en-US');
+    }
+
+    const STATUS_TAG = { behind: 'Behind', close: 'Close', onTrack: 'On Track', ahead: 'Ahead' };
+
+    function leversTitleFor(state) {
+      switch (state) {
+        case 'behind':  return 'The Path to Okay.';
+        case 'close':   return 'How we tighten this up.';
+        case 'onTrack': return "How we protect what's working.";
+        case 'ahead':
+        default:        return 'What this could unlock.';
+      }
+    }
+    function leversHintFor(state) {
+      switch (state) {
+        case 'behind':  return 'Toggle a lever — the curve animates upward toward the goal.';
+        case 'close':   return 'Toggle a lever — see how easily this closes.';
+        case 'onTrack': return 'Toggle a lever — see what doing more would buy you.';
+        case 'ahead':
+        default:        return 'Toggle a lever — see how much further we can go.';
+      }
+    }
+    function oppTitleFor(state) {
+      switch (state) {
+        case 'behind':  return 'On the other side of the gap.';
+        case 'close':   return 'Within reach.';
+        case 'onTrack': return 'Your discipline, charted.';
+        case 'ahead':
+        default:        return 'Your flexibility, charted.';
+      }
+    }
+    function oppHintFor(state) {
+      switch (state) {
+        case 'behind':  return 'What closing this would unlock — toggle a lever above to start building it.';
+        case 'close':   return 'What landing on target buys you.';
+        case 'onTrack': return "What your plan is buying — and what doing more would add.";
+        case 'ahead':
+        default:        return 'What being past the line opens up.';
+      }
+    }
+
+    function verdictHeadlineFor(eff, baseState, levers) {
+      const someLevers = levers.career || levers.bump || levers.compromise;
+      const startedBelow = baseState === 'behind' || baseState === 'close';
+      if (startedBelow && (eff.state === 'onTrack' || eff.state === 'ahead') && someLevers) {
+        return `Look at that — these levers <em>close the gap</em>.`;
+      }
+      if (baseState === 'behind' && eff.state === 'close' && someLevers) {
+        return `Closer already. Try one more.`;
+      }
+      if (baseState === 'onTrack' && someLevers && eff.state === 'ahead') {
+        return `That move pushes you <em>past the line</em>.`;
+      }
+      if (baseState === 'ahead' && someLevers) {
+        return `Even more flexibility. <em>That gives you choice</em>.`;
+      }
+      switch (eff.state) {
+        case 'behind':  return `We have a gap. <em>Not a verdict</em> — a starting point.`;
+        case 'close':   return `You're nearly there. A small move <em>lands it</em>.`;
+        case 'onTrack': return `You're on track. The plan is <em>doing its job</em>.`;
+        case 'ahead':
+        default:        return `You're ahead. Now we talk about <em>flexibility</em>.`;
+      }
+    }
+    function verdictBodyFor(eff, base, levers) {
+      const gapStr = formatBig(Math.abs(eff.delta));
+      const someLevers = levers.career || levers.bump || levers.compromise;
+      const startedBelow = base.state === 'behind' || base.state === 'close';
+      if (startedBelow && (eff.state === 'onTrack' || eff.state === 'ahead') && someLevers) {
+        return "These moves are exactly the conversation we'd have on the call: which one is realistic for your life — and how to sequence them.";
+      }
+      if (base.state === 'ahead' && someLevers) {
+        return `That puts you about ${gapStr} over your target. Pushing further turns "we're okay" into "we have options" — earlier exit, leaner spend, or a real buffer.`;
+      }
+      if (base.state === 'onTrack' && someLevers) {
+        return `That's about ${gapStr} ${eff.delta >= 0 ? 'over' : 'short of'} the goal — small move, real margin.`;
+      }
+      switch (eff.state) {
+        case 'behind':
+          return `We have a gap of about ${gapStr}. That sounds like a lot, but here are three ways we can close it before we even meet — toggle them and watch the curve.`;
+        case 'close':
+          return `About ${gapStr} short of the rule of thumb. The kind of distance one or two of these levers can usually cover. Toggle and see.`;
+        case 'onTrack':
+          return `You're on the rails. The conversation moves from catching up to making smarter choices — taxes, risk, college, lifestyle.`;
+        case 'ahead':
+        default:
+          return `About ${gapStr} over your number. The conversation changes from "are we okay?" to "what kind of flexibility do we want?"`;
+      }
+    }
+    function marcusBodyFor(state) {
+      switch (state) {
+        case 'behind':
+          return "I wouldn't panic over this — I'd pay attention to it. The gap looks bigger than it is because we're staring at one number. The three levers above are the same ones I'd sketch on the whiteboard. Toggle whichever combination feels closest to your life. Bring it to the call and we'll go from there.";
+        case 'close':
+          return "You're closer than this probably feels. This is the kind of gap we usually work with by adjusting one or two levers, not rewriting your whole life. Bring the lever that feels most realistic and we'll start there.";
+        case 'onTrack':
+          return "You're on track — that doesn't mean we ignore the plan. It means our conversation can move from catching up to making smarter choices. The Opportunity Panel above is what your discipline has bought you.";
+        case 'ahead':
+        default:
+          return "You're in good shape. The conversation shifts from \"are we okay?\" to \"what does enough look like — and how do we protect it?\" Pick the one of the three above that calls to you most. That's where we start.";
+      }
+    }
+
+    function gapPhrase(eff) {
+      const amount = formatBig(Math.abs(eff.delta));
+      if (Math.abs(eff.deltaPct) < 0.02) return "roughly on target";
+      return eff.delta >= 0 ? `about ${amount} over` : `about ${amount} short`;
+    }
+    function mainPathPhrase(state) {
+      switch (state) {
+        case 'behind':  return "whether to lean more on saving, work a little longer, or split the difference";
+        case 'close':   return "the smallest move that closes the gap with the least disruption";
+        case 'onTrack': return "how to protect the plan and where taxes, college, and risk fit in";
+        case 'ahead':
+        default:        return "what flexibility could buy me — earlier exit, less pressure, or a bigger life";
+      }
+    }
+    function buildForMarcus(eff, inputs) {
+      let line = (
+        `I'm ${inputs.currentAge}, aiming for ${inputs.targetAge}. ` +
+        `Based on a 25× rule first pass, my target is about ${formatBig(eff.target)}, ` +
+        `and I may land around ${formatBig(eff.projected)}. ` +
+        `That puts me ${gapPhrase(eff)}. `
+      );
+      if (eff.freedomAge !== null) line += `My Freedom Age — when my path crosses the 25× line — looks like about ${Math.round(eff.freedomAge)}. `;
+      line += `The first thing I want to discuss is ${mainPathPhrase(eff.state)}.`;
+      return line;
+    }
+
+    /* Chart geometry */
+    const CHART = { vbW: 800, vbH: 360, padL: 64, padR: 32, padT: 22, padB: 36 };
+    const plotW = () => CHART.vbW - CHART.padL - CHART.padR;
+    const plotH = () => CHART.vbH - CHART.padT - CHART.padB;
+
+    function niceTicks(maxVal, count) {
+      const rough = maxVal / count;
+      const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+      const norm = rough / mag;
+      let step;
+      if (norm < 1.5) step = 1 * mag;
+      else if (norm < 3) step = 2 * mag;
+      else if (norm < 7) step = 5 * mag;
+      else step = 10 * mag;
+      const ticks = [];
+      for (let v = 0; v <= maxVal; v += step) ticks.push(v);
+      if (ticks[ticks.length - 1] < maxVal * 0.95) ticks.push(Math.ceil(maxVal / step) * step);
+      return ticks;
+    }
+    function svgEl(tag, attrs) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      return el;
+    }
+
+    /* Curve animation */
+    let curveAnimRAF = null;
+    function setCurvePath(curveEl, fillEl, pts, baselineY) {
+      if (!pts.length) return;
+      const d = pts.map((p, i) => (i === 0 ? 'M' : 'L') + ` ${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
+      curveEl.setAttribute('d', d);
+      const lastX = pts[pts.length - 1].x;
+      const fillD = d + ` L ${lastX.toFixed(2)},${baselineY.toFixed(2)} L ${pts[0].x.toFixed(2)},${baselineY.toFixed(2)} Z`;
+      fillEl.setAttribute('d', fillD);
+    }
+    function tweenCurvePath(curveEl, fillEl, fromPts, toPts, baselineY, duration = 700) {
+      curveEl.style.transition = '';
+      curveEl.style.strokeDasharray = '';
+      curveEl.style.strokeDashoffset = '';
+      if (curveAnimRAF) cancelAnimationFrame(curveAnimRAF);
+      const len = Math.max(fromPts.length, toPts.length);
+      const pad = (arr) => { const r = arr.slice(); while (r.length < len) r.push(r[r.length - 1]); return r; };
+      const a = pad(fromPts);
+      const b = pad(toPts);
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) { setCurvePath(curveEl, fillEl, toPts, baselineY); return; }
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const e = 1 - Math.pow(1 - t, 3);
+        const inter = a.map((p, i) => ({ x: p.x + (b[i].x - p.x) * e, y: p.y + (b[i].y - p.y) * e }));
+        setCurvePath(curveEl, fillEl, inter, baselineY);
+        if (t < 1) curveAnimRAF = requestAnimationFrame(step);
+        else { curveAnimRAF = null; setCurvePath(curveEl, fillEl, toPts, baselineY); }
+      }
+      curveAnimRAF = requestAnimationFrame(step);
+    }
+    function drawInCurve(curveEl, fillEl) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) { fillEl.style.opacity = '1'; return; }
+      const len = curveEl.getTotalLength();
+      curveEl.style.transition = 'none';
+      curveEl.style.strokeDasharray = String(len);
+      curveEl.style.strokeDashoffset = String(len);
+      void curveEl.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        curveEl.style.transition = 'stroke-dashoffset 1500ms cubic-bezier(0.22, 1, 0.36, 1)';
+        curveEl.style.strokeDashoffset = '0';
+      });
+      fillEl.style.opacity = '0';
+      fillEl.style.transition = 'none';
+      void fillEl.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        fillEl.style.transition = 'opacity 800ms 600ms ease-out';
+        fillEl.style.opacity = '1';
+      });
+    }
+
+    /* Render */
+    const $ = (id) => document.getElementById(id);
+    const state = {
+      inputs: null,
+      baseline: null,
+      levers: { career: false, bump: false, compromise: false },
+      axes: { yearsMax: 30, yMax: 1, yTicks: [], xToPx: null, yToPx: null, baselineY: 0 },
+      prevPxPts: null,
+      _wasVictory: false,
+    };
+
+    function freezeAxes(inputs, baseline) {
+      const yearsBase = inputs.targetAge - inputs.currentAge;
+      const yearsMax  = yearsBase + CAREER_EXTRA_YEARS;
+      const projAllLevers = projectedAt(inputs.savings, inputs.monthly + MONTHLY_BUMP_AMOUNT, yearsMax);
+      const targetDefault = inputs.income * EXPENSE_RATIO_DEFAULT * RULE_MULTIPLE;
+      const yMaxRaw = Math.max(targetDefault * 1.25, projAllLevers * 1.05, baseline.target * 1.25, 1);
+      const yTicks = niceTicks(yMaxRaw, 5);
+      const yMax = yTicks[yTicks.length - 1];
+      const xToPx = (yr)  => CHART.padL + (yr  / yearsMax) * plotW();
+      const yToPx = (val) => CHART.padT + plotH() - (val / yMax) * plotH();
+      const baselineY = yToPx(0);
+      return { yearsMax, yMax, yTicks, xToPx, yToPx, baselineY };
+    }
+    function renderAxes(inputs, axes) {
+      const gridG  = $('chartGrid');
+      const axisYG = $('chartAxisY');
+      gridG.innerHTML = ''; axisYG.innerHTML = '';
+      axes.yTicks.forEach((tv) => {
+        const py = axes.yToPx(tv);
+        gridG.appendChild(svgEl('line', { x1: CHART.padL, y1: py, x2: CHART.padL + plotW(), y2: py }));
+        const t = svgEl('text', { x: CHART.padL - 10, y: py + 4, 'text-anchor': 'end' });
+        t.textContent = formatBig(tv);
+        axisYG.appendChild(t);
+      });
+      const axisXG = $('chartAxisX');
+      axisXG.innerHTML = '';
+      const startAge = inputs.currentAge;
+      const endAge   = startAge + axes.yearsMax;
+      const step = axes.yearsMax > 24 ? 5 : (axes.yearsMax > 12 ? 2 : 1);
+      const xLabels = new Set([startAge, endAge]);
+      for (let age = Math.ceil(startAge / step) * step; age <= endAge; age += step) xLabels.add(age);
+      [...xLabels].sort((a, b) => a - b).forEach((age) => {
+        const yr = age - startAge;
+        const px = axes.xToPx(yr);
+        const t = svgEl('text', { x: px, y: CHART.vbH - CHART.padB + 18, 'text-anchor': 'middle' });
+        t.textContent = String(age);
+        axisXG.appendChild(t);
+      });
+    }
+    function renderChartElements(inputs, eff, axes, opts = {}) {
+      const newPts = buildCurvePoints(inputs.savings, eff.monthly, eff.years);
+      const newPxPts = newPts.map(p => ({ x: axes.xToPx(p.year), y: axes.yToPx(p.value) }));
+      const baselineY = axes.baselineY;
+      const curveEl = $('chartCurve');
+      const fillEl  = $('chartCurveFill');
+      if (opts.animate === 'drawIn' || !state.prevPxPts) {
+        setCurvePath(curveEl, fillEl, newPxPts, baselineY);
+        drawInCurve(curveEl, fillEl);
+      } else {
+        tweenCurvePath(curveEl, fillEl, state.prevPxPts, newPxPts, baselineY, 700);
+      }
+      state.prevPxPts = newPxPts;
+
+      const goalY = axes.yToPx(eff.target);
+      const goalEl = $('chartGoal');
+      goalEl.setAttribute('x1', CHART.padL);
+      goalEl.setAttribute('x2', CHART.padL + plotW());
+      goalEl.setAttribute('y1', goalY);
+      goalEl.setAttribute('y2', goalY);
+      const goalLabel = $('chartGoalLabel');
+      goalLabel.setAttribute('x', CHART.padL + plotW() - 6);
+      goalLabel.setAttribute('y', goalY - 6);
+      goalLabel.textContent = `Goal · ${formatBig(eff.target)}`;
+
+      const endPt = newPxPts[newPxPts.length - 1];
+      $('chartEndDot').setAttribute('cx', endPt.x);
+      $('chartEndDot').setAttribute('cy', endPt.y);
+      const endLabel = $('chartEndLabel');
+      endLabel.setAttribute('x', endPt.x - 10);
+      endLabel.setAttribute('y', Math.abs(endPt.y - goalY) < 22 ? endPt.y + 22 : endPt.y - 12);
+      endLabel.textContent = formatBig(eff.projected);
+
+      const crossGroup = $('chartCrossGroup');
+      const crossDot   = $('chartCrossDot');
+      const crossLabel = $('chartCrossLabel');
+      if (eff.freedomYearOffset !== null && eff.freedomYearOffset <= axes.yearsMax + 0.001) {
+        const cx = axes.xToPx(eff.freedomYearOffset);
+        const cy = axes.yToPx(eff.target);
+        crossDot.setAttribute('cx', cx);
+        crossDot.setAttribute('cy', cy);
+        crossLabel.setAttribute('x', cx);
+        crossLabel.setAttribute('y', cy - 14);
+        crossLabel.textContent = `Freedom · age ${Math.round(eff.freedomAge)}`;
+        crossGroup.style.opacity = '1';
+        crossGroup.style.pointerEvents = '';
+      } else {
+        crossGroup.style.opacity = '0';
+        crossGroup.style.pointerEvents = 'none';
+      }
+    }
+
+    function updateLeverCopy() {
+      $('careerOld').textContent = String(state.inputs.targetAge);
+      $('careerNew').textContent = String(state.inputs.targetAge + CAREER_EXTRA_YEARS);
+    }
+
+    function updateOpportunityPanel(inputs, eff, baseline, levers) {
+      $('oppTitle').textContent = oppTitleFor(baseline.state);
+      $('oppHint').textContent  = oppHintFor(baseline.state);
+
+      const oppFreedomCard = $('oppFreedomCard');
+      const oppFreedomTag  = $('oppFreedomTag');
+      const oppFreedomAge  = $('oppFreedomAge');
+      const oppFreedomKey  = $('oppFreedomKey');
+      const oppFreedomCtx  = $('oppFreedomCtx');
+      const someLevers = levers.career || levers.bump || levers.compromise;
+
+      if (eff.state === 'behind') {
+        oppFreedomCard.dataset.mode = 'gap';
+        oppFreedomTag.textContent  = 'Honest read';
+        oppFreedomKey.textContent  = 'Remaining Gap';
+        oppFreedomAge.textContent  = formatBig(Math.abs(eff.delta));
+        oppFreedomAge.className    = 'opp-val copper';
+        oppFreedomCtx.textContent  = someLevers
+          ? `Even with these changes, you're still about ${formatBig(Math.abs(eff.delta))} short of the goal. This is what we'll solve in our call.`
+          : `At your current pace, this is what stands between you and your number. The levers above start narrowing it.`;
+      } else {
+        oppFreedomCard.dataset.mode = 'freedom';
+        oppFreedomTag.textContent  = 'Early exit';
+        oppFreedomKey.textContent  = 'Your Freedom Age';
+        oppFreedomAge.className    = 'opp-val gold';
+        const fa = eff.freedomAge !== null ? Math.round(eff.freedomAge) : null;
+        if (fa !== null) {
+          oppFreedomAge.textContent = String(fa);
+          const diff = inputs.targetAge - fa;
+          oppFreedomCtx.textContent = diff > 0
+            ? `When your wealth crosses the 25× line — about ${diff} ${diff === 1 ? 'year' : 'years'} earlier than your plan.`
+            : diff === 0
+              ? `You hit the line right at your planned retirement. The plan is the plan.`
+              : `Just past your planned retirement — the line is in reach.`;
+        } else {
+          oppFreedomAge.textContent = '—';
+          oppFreedomCtx.textContent = `The path is rising — but the math doesn't quite cross at this pace. Toggle a lever to bring it into reach.`;
+        }
+      }
+
+      const sustainable = eff.projected / RULE_MULTIPLE;
+      const sustainablePct = Math.round((sustainable / inputs.income) * 100);
+      $('oppLifestyle').textContent = formatBig(sustainable) + '/yr';
+      const overRule = sustainablePct - 80;
+      if (overRule > 2) {
+        $('oppLifestyleCtx').textContent = `What your projection supports — about ${overRule} percentage points above the 80% rule of thumb.`;
+      } else if (overRule >= -2) {
+        $('oppLifestyleCtx').textContent = `What your projection supports — right around the 80% rule of thumb.`;
+      } else {
+        $('oppLifestyleCtx').textContent = `What your projection supports today — about ${Math.abs(overRule)} points below the 80% rule. Levers above raise this.`;
+      }
+
+      const oppLegacyEl  = $('oppLegacy');
+      const oppLegacyTag = $('oppLegacyTag');
+      const oppLegacyKey = $('oppLegacyKey');
+      const oppLegacyCtx = $('oppLegacyCtx');
+      if (eff.delta >= 0) {
+        oppLegacyTag.textContent = 'The Legacy Move';
+        oppLegacyKey.textContent = 'Surplus at retirement';
+        oppLegacyEl.textContent  = '+' + formatBig(eff.delta);
+        oppLegacyEl.className    = 'opp-val gold';
+        oppLegacyCtx.textContent = `What you'd land above your number by age ${eff.targetAge}. A buffer for a bad market — or a head start for someone you love.`;
+      } else {
+        oppLegacyTag.textContent = 'The Buffer';
+        oppLegacyKey.textContent = 'Once we close the line';
+        oppLegacyEl.textContent  = '—';
+        oppLegacyEl.className    = 'opp-val';
+        oppLegacyCtx.textContent = `Toggle a lever above to start building this. The buffer arrives once your path crosses the line.`;
+      }
+
+      const startedBelow = baseline.state === 'behind' || baseline.state === 'close';
+      const nowAbove = eff.state === 'onTrack' || eff.state === 'ahead';
+      const isVictory = startedBelow && nowAbove && someLevers;
+      const panel = $('opportunityPanel');
+      panel.dataset.victory = String(isVictory);
+
+      if (isVictory && !state._wasVictory) {
+        panel.classList.remove('victory-flash');
+        void panel.offsetWidth;
+        panel.classList.add('victory-flash');
+        setTimeout(() => panel.classList.remove('victory-flash'), 1600);
+      }
+      state._wasVictory = isVictory;
+    }
+
+    function renderAll(opts = {}) {
+      if (!state.inputs || !state.baseline) return;
+      const eff = computeWith(state.inputs, state.levers);
+      renderChartElements(state.inputs, eff, state.axes, opts);
+
+      $('numTarget').textContent     = formatBig(eff.target);
+      $('numTargetCtx').textContent  = `${Math.round(eff.expenseRatio * 100)}% of income · 25× rule`;
+      $('numProjected').textContent  = formatBig(eff.projected);
+      $('numProjectedCtx').textContent = `by age ${eff.targetAge} · ${formatMonthly(eff.monthly)}/month`;
+
+      const isSurplus = eff.delta >= 0;
+      $('numDeltaKey').textContent = isSurplus ? 'Surplus' : 'Gap';
+      $('numDelta').textContent    = (isSurplus ? '+ ' : '−  ') + formatBig(Math.abs(eff.delta));
+      $('numDelta').className      = 'num-val ' + (isSurplus ? 'gold' : 'copper');
+      $('numDeltaCtx').textContent = isSurplus
+        ? `roughly ${Math.round(eff.deltaPct * 100)}% over the goal`
+        : `roughly ${Math.round(Math.abs(eff.deltaPct) * 100)}% short of the goal`;
+
+      const verdictEl = $('verdict');
+      verdictEl.dataset.state = eff.state;
+      $('verdictStatus').textContent = STATUS_TAG[eff.state];
+      $('verdictHeadline').innerHTML = verdictHeadlineFor(eff, state.baseline.state, state.levers);
+      $('verdictBody').textContent   = verdictBodyFor(eff, state.baseline, state.levers);
+
+      updateLeverCopy();
+      $('leversTitle').textContent = leversTitleFor(state.baseline.state);
+      $('leversHint').textContent  = leversHintFor(state.baseline.state);
+      updateOpportunityPanel(state.inputs, eff, state.baseline, state.levers);
+
+      $('marcusBody').textContent = marcusBodyFor(state.baseline.state);
+      $('forMarcus').textContent  = buildForMarcus(eff, state.inputs);
+
+      $('empty').hidden = true;
+      $('result').hidden = false;
+    }
+
+    function readInputs() {
+      const num = (s) => (s === '' ? NaN : Number(s));
+      return {
+        currentAge: num($('currentAge').value.trim()),
+        targetAge:  num($('targetAge').value.trim()),
+        income:     num($('income').value.trim()),
+        savings:    num($('savings').value.trim()),
+        monthly:    num($('monthly').value.trim()),
+      };
+    }
+    function validate(i) {
+      if (Object.values(i).some((v) => Number.isNaN(v))) return 'Fill in all five numbers.';
+      if (!Number.isFinite(i.currentAge) || i.currentAge < 18 || i.currentAge > 80) return 'Your age should be between 18 and 80.';
+      if (!Number.isFinite(i.targetAge) || i.targetAge <= i.currentAge || i.targetAge > 80) return 'Target age must be after your current age, and no later than 80.';
+      if (i.income < 0 || i.savings < 0 || i.monthly < 0) return "Numbers can't be negative.";
+      if (i.income === 0) return "I need an annual income to estimate your target.";
+      return null;
+    }
+
+    const form    = $('form');
+    const runBtn  = $('run');
+    const errorEl = $('error');
+
+    function runOnce() {
+      const inputs = readInputs();
+      const err = validate(inputs);
+      if (err) {
+        errorEl.textContent = err;
+        $('result').hidden = true;
+        $('empty').hidden  = false;
+        return;
+      }
+      errorEl.textContent = '';
+
+      state.inputs = inputs;
+      state.levers = { career: false, bump: false, compromise: false };
+      state.baseline = computeWith(inputs, state.levers);
+      state.axes = freezeAxes(inputs, state.baseline);
+      state.prevPxPts = null;
+      state._wasVictory = false;
+
+      renderAxes(inputs, state.axes);
+
+      ['leverCareer', 'leverBump', 'leverComp'].forEach((id) => {
+        $(id).setAttribute('aria-pressed', 'false');
+        $(id).closest('.lever').setAttribute('aria-pressed', 'false');
+      });
+
+      renderAll({ animate: 'drawIn' });
+
+      form.addEventListener('input', liveRun);
+
+      if (!window.matchMedia('(min-width: 980px)').matches) {
+        const opts = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? { block: 'start' }
+          : { behavior: 'smooth', block: 'start' };
+        $('result').scrollIntoView(opts);
+      }
+    }
+    function liveRun() {
+      const inputs = readInputs();
+      const err = validate(inputs);
+      if (err) { errorEl.textContent = err; return; }
+      errorEl.textContent = '';
+      state.inputs = inputs;
+      state.baseline = computeWith(inputs, { career: false, bump: false, compromise: false });
+      state.axes = freezeAxes(inputs, state.baseline);
+      renderAxes(inputs, state.axes);
+      renderAll({ animate: 'morph' });
+    }
+
+    runBtn.addEventListener('click', runOnce);
+    form.addEventListener('submit', (e) => { e.preventDefault(); runOnce(); });
+    form.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runOnce(); } });
+
+    function toggleLever(key, btnId) {
+      const btn = $(btnId);
+      const next = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(next));
+      btn.closest('.lever').setAttribute('aria-pressed', String(next));
+      state.levers[key] = next;
+      renderAll({ animate: 'morph' });
+    }
+    $('leverCareer').addEventListener('click', () => toggleLever('career',     'leverCareer'));
+    $('leverBump').addEventListener('click',   () => toggleLever('bump',       'leverBump'));
+    $('leverComp').addEventListener('click',   () => toggleLever('compromise', 'leverComp'));
+
+    const copyBtn    = $('copy');
+    const copyStatus = $('copyStatus');
+    async function copySummary() {
+      if (!state.inputs) { copyStatus.textContent = 'Run the path first.'; return; }
+      const eff = computeWith(state.inputs, state.levers);
+      const text = buildForMarcus(eff, state.inputs) + '\n\nDirectional, not financial advice.';
+      try {
+        await navigator.clipboard.writeText(text);
+        copyStatus.textContent = 'Copied.';
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'absolute'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); copyStatus.textContent = 'Copied.'; }
+        catch { copyStatus.textContent = "Couldn't copy — long-press to select."; }
+        document.body.removeChild(ta);
+      }
+      setTimeout(() => { copyStatus.textContent = ''; }, 2400);
+    }
+    copyBtn.addEventListener('click', copySummary);
+  </script>
+</body>
+</html>
