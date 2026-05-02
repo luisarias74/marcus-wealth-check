@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(open ~/ARE_WE_OKAY_COMPETITION/ARTIFACT/index.html)"
+    ]
+  }
+}
